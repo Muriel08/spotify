@@ -1,16 +1,65 @@
-# React + Vite
+🔹Programación III Examen Final
+🔹Alumna: Tamara Cañas
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Proyecto full stack que simula funcionalidades básicas de Spotify:
+gestión de canciones, playlists, reproducción y autenticación con roles.
 
-Currently, two official plugins are available:
+🔹Tecnologías utilizadas
+Backend
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Node.js
+NestJS
+MongoDB
+Mongoose (ORM)
+JWT (Autenticación)
+Passport
+Docker / Docker Compose
+Jest (Testing)
+Frontend
+React
+Vite
+CSS puro (custom UI)
+Fetch API
 
-## React Compiler
+🔹Instalación y ejecución
+Requisitos previos
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Docker Desktop instalado y corriendo
+Node.js (solo si corrés sin Docker)
+Git
 
-## Expanding the ESLint configuration
+🔹 Clonar el repositorio
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+git clone https://github.com/tu-usuario/spotify-clone.git
+cd spotify-clone
+
+
+🔹Levantar el proyecto con Docker
+
+docker compose up --build
+
+
+🔹Servicios disponibles:
+
+Backend → http://localhost:3000
+Frontend → http://localhost:5173
+MongoDB → puerto 27017
+
+🔹Testing
+
+-Desde la carpeta del backend:
+
+npm run test
+
+-o con Docker:
+
+docker compose exec backend npm run test
+
+🔹Frontend
+
+Listado de canciones
+Filtros por artista y título
+Reproductor con audio
+Creación y gestión de playlists
+UI desktop
+Tema oscuro con acento celeste personalizado

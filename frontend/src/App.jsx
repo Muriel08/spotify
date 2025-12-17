@@ -11,22 +11,39 @@ function App() {
   const [currentPlaylist, setCurrentPlaylist] = useState(null);
   const [currentSong, setCurrentSong] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [artistFilter, setArtistFilter] = useState('');
+  const [titleFilter, setTitleFilter] = useState('');
 
   // =========================
-  // CARGAR CANCIONES
+  // CARGAR CANCIONES (CON FILTROS)
   // =========================
   useEffect(() => {
-    fetch('http://localhost:3000/songs')
+    const params = new URLSearchParams();
+
+    if (artistFilter) params.append('artist', artistFilter);
+    if (titleFilter) params.append('title', titleFilter);
+
+    fetch(`http://localhost:3000/songs?${params.toString()}`)
       .then((res) => {
         if (!res.ok) throw new Error('Error cargando canciones');
         return res.json();
       })
-      .then((data) => setSongs(Array.isArray(data) ? data : []))
+      .then((data) => {
+        const parsedSongs = Array.isArray(data)
+          ? data.map((song) => ({
+              ...song,
+              audioUrl:
+                'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+            }))
+          : [];
+
+        setSongs(parsedSongs);
+      })
       .catch((err) => {
         console.error(err);
         setSongs([]);
       });
-  }, []);
+  }, [artistFilter, titleFilter]);
 
   // =========================
   // CARGAR PLAYLISTS
@@ -72,7 +89,7 @@ function App() {
 
     fetch(
       `http://localhost:3000/playlists/${currentPlaylist._id}/songs/${song._id}`,
-      { method: 'POST' },
+      { method: 'POST' }
     )
       .then((res) => {
         if (!res.ok) throw new Error('Error agregando canción');
@@ -81,8 +98,8 @@ function App() {
       .then((updatedPlaylist) => {
         setPlaylists((prev) =>
           prev.map((pl) =>
-            pl._id === updatedPlaylist._id ? updatedPlaylist : pl,
-          ),
+            pl._id === updatedPlaylist._id ? updatedPlaylist : pl
+          )
         );
         setCurrentPlaylist(updatedPlaylist);
       })
@@ -97,7 +114,7 @@ function App() {
 
     fetch(
       `http://localhost:3000/playlists/${currentPlaylist._id}/songs/${songId}`,
-      { method: 'DELETE' },
+      { method: 'DELETE' }
     )
       .then((res) => {
         if (!res.ok) throw new Error('Error quitando canción');
@@ -106,8 +123,8 @@ function App() {
       .then((updatedPlaylist) => {
         setPlaylists((prev) =>
           prev.map((pl) =>
-            pl._id === updatedPlaylist._id ? updatedPlaylist : pl,
-          ),
+            pl._id === updatedPlaylist._id ? updatedPlaylist : pl
+          )
         );
         setCurrentPlaylist(updatedPlaylist);
       })
@@ -146,6 +163,23 @@ function App() {
                 onSelect={setCurrentPlaylist}
               />
 
+              {/* FILTROS */}
+              <div className="filters">
+                <input
+                  type="text"
+                  placeholder="Filtrar por artista"
+                  value={artistFilter}
+                  onChange={(e) => setArtistFilter(e.target.value)}
+                />
+
+                <input
+                  type="text"
+                  placeholder="Filtrar por título"
+                  value={titleFilter}
+                  onChange={(e) => setTitleFilter(e.target.value)}
+                />
+              </div>
+
               <h2 style={{ marginTop: 30 }}>Canciones</h2>
 
               <SongList
@@ -153,51 +187,48 @@ function App() {
                 currentPlaylist={currentPlaylist}
                 onAddToPlaylist={addSongToPlaylist}
                 onPlay={setCurrentSong}
+                currentSong={currentSong}   
+
               />
+
             </section>
 
-            {/* DERECHA – REPRODUCTOR + PLAYLIST */}
+            {/* DERECHA – REPRODUCTOR */}
             <section className="player-large">
-              {currentPlaylist ? (
+              {currentSong ? (
                 <>
-                  <div className="player-header">
-                    <h2>{currentPlaylist.name}</h2>
-                    <p>{currentPlaylist.songs?.length || 0} canciones</p>
-                  </div>
+                  <h2>Reproduciendo</h2>
+                  <h3>{currentSong.title}</h3>
+                  <p>{currentSong.artist}</p>
 
-                  <div className="player-controls">
-                    <button>⏮</button>
-                    <button>▶</button>
-                    <button>⏭</button>
-                  </div>
+                  <audio
+                    src={currentSong.audioUrl}
+                    controls
+                    autoPlay
+                    style={{ width: '100%', marginTop: 20 }}
+                  />
 
-                  <ul className="playlist-songs">
-                    {currentPlaylist.songs?.length ? (
-                      currentPlaylist.songs.map((song) => (
-                        <li
-                          key={song._id}
-                          className="playlist-song-item"
-                        >
-                          <span>
+                  {currentPlaylist && (
+                    <>
+                      <h4 style={{ marginTop: 30 }}>
+                        Playlist: {currentPlaylist.name}
+                      </h4>
+
+                      <ul>
+                        {currentPlaylist.songs?.map((song) => (
+                          <li key={song._id}>
                             {song.title} – {song.artist}
-                          </span>
-                          <button
-                            onClick={() =>
-                              removeSongFromPlaylist(song._id)
-                            }
-                            title="Quitar de la playlist"
-                          >
-                            ❌
-                          </button>
-                        </li>
-                      ))
-                    ) : (
-                      <p>La playlist está vacía</p>
-                    )}
-                  </ul>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
                 </>
               ) : (
-                <p>Seleccioná una playlist</p>
+                <>
+                  <h2>🎧 Reproductor</h2>
+                  <p>Seleccioná una canción para reproducir</p>
+                </>
               )}
             </section>
           </div>

@@ -1,21 +1,21 @@
 function PlaylistList({ playlists, current, onSelect }) {
-  if (playlists.length === 0) {
+  if (!playlists.length) {
     return <p>No hay playlists creadas</p>;
   }
 
   return (
     <div className="playlist-list">
       {playlists.map((playlist) => {
-        const selected = current?.id === playlist.id;
+        const selected = current?._id === playlist._id;
 
         return (
           <div
-            key={playlist.id}
+            key={playlist._id}
             className={`playlist-card ${selected ? 'selected' : ''}`}
             onClick={() => onSelect(playlist)}
           >
             <h3>{playlist.name}</h3>
-            <p>{playlist.songs.length} canciones</p>
+            <p>{playlist.songs?.length || 0} canciones</p>
           </div>
         );
       })}

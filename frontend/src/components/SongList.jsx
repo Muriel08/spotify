@@ -1,46 +1,32 @@
-function SongList({
-  songs = [],
-  currentPlaylist,
-  onAddToPlaylist,
-  onPlay,
-}) {
+function SongList({ songs, onAddToPlaylist, onPlay, currentSong }) {
   if (!songs.length) {
-    return <p>No hay canciones disponibles</p>;
+    return <p>No hay canciones</p>;
   }
 
   return (
     <ul className="song-list">
-      {songs.map((song) => (
-        <li key={song._id} className="song-item">
-          <div className="song-info">
-            <strong>{song.title}</strong>
-            <span>{song.artist}</span>
-          </div>
+      {songs.map((song) => {
+        const isPlaying = currentSong?._id === song._id;
 
-          <div className="song-actions">
-            {/* ▶ Reproducir */}
-            <button
-              onClick={() => onPlay(song)}
-              title="Reproducir"
-            >
-              ▶
-            </button>
+        return (
+          <li
+            key={song._id}
+            className={`song-item ${isPlaying ? 'playing' : ''}`}
+          >
+            <div className="song-info">
+              <strong>{song.title}</strong>
+              <span>{song.artist}</span>
+            </div>
 
-            {/* ➕ Agregar a playlist */}
-            <button
-              onClick={() => onAddToPlaylist(song)}
-              disabled={!currentPlaylist}
-              title={
-                currentPlaylist
-                  ? 'Agregar a playlist'
-                  : 'Seleccioná una playlist primero'
-              }
-            >
-              ➕
-            </button>
-          </div>
-        </li>
-      ))}
+            <div className="song-actions">
+              <button onClick={() => onPlay(song)}>
+                {isPlaying ? '⏸' : '▶'}
+              </button>
+              <button onClick={() => onAddToPlaylist(song)}>➕</button>
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }
